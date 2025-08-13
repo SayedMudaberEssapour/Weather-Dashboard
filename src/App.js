@@ -1,25 +1,33 @@
-import logo from './logo.svg';
-import './App.css';
+// src/App.js
+// src/App.js
+import '@fortawesome/fontawesome-free/css/all.min.css';
 
-function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
-}
+// src/App.js
+import React, { useState } from 'react';
+import Weather from './components/Weather';
+import './App.css'; // Import your styles here
+
+const App = () => {
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [unit, setUnit] = useState('metric'); // Default unit is metric
+
+    const toggleUnit = () => {
+        setUnit((prevUnit) => (prevUnit === 'metric' ? 'imperial' : 'metric'));
+    };
+
+    return (
+        <div className="app">
+            <button onClick={toggleUnit}>
+                Switch to {unit === 'metric' ? 'Fahrenheit' : 'Celsius'}
+            </button>
+            {loading && <p>Loading...</p>}
+            {error && <p className="error">{error}</p>}
+            <Weather unit={unit} setError={setError} setLoading={setLoading} />
+        </div>
+    );
+};
 
 export default App;
+
+

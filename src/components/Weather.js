@@ -1,151 +1,140 @@
-// src/components/Weather.js
-// src/components/Weather.js
-import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import './Weather.css';
+import React, { useEffect, useState } from 'react';
+import './Weather.css'; // Ensure you have this CSS file for styling
 
-const Weather = () => {
-    const [city, setCity] = useState('');
+const Weather = ({ unit, setError, setLoading }) => {
     const [weatherData, setWeatherData] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
-    const [unit, setUnit] = useState('metric'); // Default to Celsius
-    const [retry, setRetry] = useState(false);
-    const [defaultCity, setDefaultCity] = useState(''); // For user preference
+    const [city, setCity] = useState('London'); // Default city
+    const [inputCity, setInputCity] = useState(''); // For user input
+    const [backgroundClass, setBackgroundClass] = useState('default-bg');
 
-    // Load user preferences from localStorage on mount
-    useEffect(() => {
-        const savedCity = localStorage.getItem('defaultCity');
-        const savedUnit = localStorage.getItem('unit');
-
-        if (savedCity) {
-            setDefaultCity(savedCity);
-            setCity(savedCity); // Set default city if available
-        }
-        if (savedUnit) {
-            setUnit(savedUnit); // Set default unit if available
-        }
-    }, []);
-
-    // Update localStorage when preferences change
-    useEffect(() => {
-        localStorage.setItem('defaultCity', defaultCity);
-        localStorage.setItem('unit', unit);
-    }, [defaultCity, unit]);
-
-    const fetchWeather = async () => {
-        const apiKey = process.env.REACT_APP_WEATHER_API_KEY;
-        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=${unit}&appid=${apiKey}`;
-
+    const fetchWeatherData = async () => {
         setLoading(true);
-        setError(''); // Reset error state before fetching
-
         try {
-            const response = await axios.get(url);
+            const response = await axios.get(
+                `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${process.env.REACT_APP_WEATHER_API_KEY}&units=${unit}`
+            );
+            setWeatherData(response.data);
+            setError(''); // Clear any previous error messages
             
-            if (response.status === 200) {
-                setWeatherData(response.data);
-                setError(''); // Clear previous error if the request is successful
-            }
-        } catch (err) {
-            if (err.response) {
-                if (err.response.status === 404) {
-                    setError('City not found. Please check the name and try again.');
-                } else {
-                    setError('An error occurred while fetching the weather data. Please try again later.');
-                }
-            } else if (err.request) {
-                setError('Network error. Please check your internet connection and try again.');
-            } else {
-                setError('An unexpected error occurred. Please try again.');
-            }
-            setWeatherData(null); // Clear previous weather data
+            // Update background based on weather
+            const weatherMain = response.data.weather[0].main; // Get the main weather condition
+            updateBackground(weatherMain); // Update background based on weather
+            
+        } catch (error) {
+            setError('City not found or an error occurred.');
+            setWeatherData(null); // Clear weather data on error
         } finally {
-            setLoading(false);
+            setLoading(false); // Reset loading state
         }
     };
 
-    const handleSubmit = (e) => {
+    const updateBackground = (weatherMain) => {
+        // Map the weather condition to a background class
+        switch (weatherMain.toLowerCase()) {
+            case 'clear':
+                setBackgroundClass('clear-sky-bg');
+                break;
+            case 'clouds':
+                setBackgroundClass('cloudy-bg');
+                break;
+            case 'rain':
+                setBackgroundClass('rainy-bg');
+                break;
+            case 'thunderstorm':
+                setBackgroundClass('thunderstorm-bg');
+                break;
+            case 'snow':
+                setBackgroundClass('snow-bg');
+                break;
+            case 'mist':
+            case 'haze':
+            case 'fog':
+                setBackgroundClass('foggy-bg');
+                break;
+            default:
+                setBackgroundClass('default-bg');
+        }
+    };
+
+    useEffect(() => {
+        fetchWeatherData(); // Fetch weather data on component mount or when city/unit changes
+    }, [city, unit]);
+
+    const handleCityChange = (e) => {
+        setInputCity(e.target.value); // Update city input
+    };
+
+    const handleCitySubmit = (e) => {
         e.preventDefault();
-        fetchWeather();
+        setCity(inputCity); // Update the city state with user input
+        setInputCity(''); // Clear input field
     };
 
-    const handleRetry = () => {
-        setRetry(!retry); // Toggle retry state to trigger the fetchWeather function
-        fetchWeather();
-    };
+    if (!weatherData) return null; // Return nothing if no data
 
-    const handleDefaultCityChange = (e) => {
-        setDefaultCity(e.target.value); // Update default city preference
+    // Convert sunrise and sunset from UNIX timestamp to local time
+    const formatTime = (timestamp) => {
+        const date = new Date(timestamp * 1000);
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     };
 
     return (
-        <div className="weather-container">
-            <h1>Weather App</h1>
-            <form onSubmit={handleSubmit}>
-                <input 
-                    type="text" 
-                    value={city} 
-                    onChange={(e) => setCity(e.target.value)} 
-                    placeholder="Enter city" 
-                    required 
+        <div className={`weather-display ${backgroundClass}`}>
+            <h2>Weather Dashboard</h2>
+            <form onSubmit={handleCitySubmit} className="city-form">
+                <input
+                    type="text"
+                    value={inputCity}
+                    onChange={handleCityChange}
+                    placeholder="Enter city"
+                    aria-label="City input"
                 />
                 <button type="submit">Get Weather</button>
-                <div>
-                    <label>
-                        <input 
-                            type="radio" 
-                            value="metric" 
-                            checked={unit === 'metric'} 
-                            onChange={() => setUnit('metric')} 
-                        />
-                        °C
-                    </label>
-                    <label>
-                        <input 
-                            type="radio" 
-                            value="imperial" 
-                            checked={unit === 'imperial'} 
-                            onChange={() => setUnit('imperial')} 
-                        />
-                        °F
-                    </label>
-                </div>
             </form>
-
-            {/* User Preferences Section */}
-            <div className="preferences">
-                <h2>User Preferences</h2>
-                <label>
-                    Default City:
-                    <input 
-                        type="text" 
-                        value={defaultCity} 
-                        onChange={handleDefaultCityChange} 
-                        placeholder="Set default city" 
-                    />
-                </label>
-                <p>Saved default city: {defaultCity}</p>
-            </div>
-
-            {loading && <p>Loading...</p>}
-            
-            {error && (
-                <div>
-                    <p className="error" role="alert" aria-live="assertive">{error}</p>
-                    <button onClick={handleRetry}>Try Again</button>
-                </div>
-            )}
-
-            {weatherData && (
-                <div>
-                    <h2>{weatherData.name}</h2>
-                    <p>Temperature: {weatherData.main.temp}°{unit === 'metric' ? 'C' : 'F'}</p>
-                    <p>Weather: {weatherData.weather[0].description}</p>
-                </div>
-            )}
+            <h3>{weatherData.name}</h3>
+            <p>Temperature: {weatherData.main.temp}°{unit === 'metric' ? 'C' : 'F'}</p>
+            <p>Weather: {weatherData.weather[0].description}
+                <i className={getWeatherIcon(weatherData.weather[0].description)} aria-hidden="true"></i>
+            </p>
+            {/* Additional Weather Metrics */}
+            <p>Humidity: {weatherData.main.humidity}%</p>
+            <p>Wind Speed: {weatherData.wind.speed} {unit === 'metric' ? 'm/s' : 'mph'}</p>
+            <p>Pressure: {weatherData.main.pressure} hPa</p>
+            <p>Sunrise: {formatTime(weatherData.sys.sunrise)}</p>
+            <p>Sunset: {formatTime(weatherData.sys.sunset)}</p>
         </div>
     );
 };
 
+// Function to get the weather icon class
+const getWeatherIcon = (description) => {
+    switch (description.toLowerCase()) {
+        case 'clear sky':
+            return 'fas fa-sun';
+        case 'few clouds':
+            return 'fas fa-cloud-sun';
+        case 'scattered clouds':
+            return 'fas fa-cloud';
+        case 'broken clouds':
+        case 'overcast clouds':
+            return 'fas fa-cloud-showers-heavy';
+        case 'shower rain':
+            return 'fas fa-shower';
+        case 'rain':
+            return 'fas fa-umbrella';
+        case 'thunderstorm':
+            return 'fas fa-bolt';
+        case 'snow':
+            return 'fas fa-snowflake';
+        case 'mist':
+        case 'fog':
+            return 'fas fa-smog';
+        default:
+            return 'fas fa-cloud';
+    }
+};
+
 export default Weather;
+
+

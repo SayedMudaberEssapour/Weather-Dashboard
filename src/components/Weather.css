@@ -1,0 +1,232 @@
+/* src/components/Weather.css */
+.weather-container {
+    text-align: center;
+    margin: 20px;
+    max-width: 400px;
+    margin: auto;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.weather-data {
+    margin-top: 20px;
+    font-size: 1.5em;
+}
+
+.error {
+    color: red;
+}
+
+input {
+    width: calc(100% - 22px);
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+button {
+    padding: 10px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #218838;
+}
+
+button:focus, input:focus {
+    outline: 2px solid blue; /* Change to your preferred focus style */
+}
+
+/* Weather.css */
+
+
+body {
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(to bottom right, #87CEFA, #B0E0E6);
+    color: #333;
+}
+
+/* Basic styles */
+.weather-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+h1 {
+    text-align: center;
+    font-size: 2.5em;
+    margin-bottom: 20px; /* Base font size for larger screens */
+}
+
+/* Form styles */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+input[type="text"] {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1em;
+}
+
+/* Button styles */
+button {
+    padding: 10px;
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+button:hover {
+    background-color: #0056b3;
+}
+
+.preferences {
+    margin-top: 20px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #f9f9f9;
+}
+
+.error {
+    color: red;
+    text-align: center;
+    margin-top: 10px;
+}
+
+
+/* Responsive styles */
+@media (max-width: 768px) {
+    h1 {
+        font-size: 1.5rem; /* Smaller font size for mobile */
+    }
+
+    input {
+        font-size: 0.9rem; /* Smaller input font size */
+    }
+
+    button {
+        font-size: 0.9rem; /* Smaller button font size */
+    }
+}
+
+@media (max-width: 480px) {
+    h1 {
+        font-size: 1.2rem; /* Even smaller font size for extra small screens */
+    }
+
+    input, button {
+        padding: 8px; /* Adjust padding for smaller screens */
+    }
+}
+
+.weather-display i {
+    margin-left: 10px; /* Space between text and icon */
+    font-size: 1.5em; /* Size of the icon */
+    color: #007BFF; /* Color of the icon */
+}
+
+/* src/components/Weather.css */
+.weather-display {
+    text-align: center;
+    margin: 20px;
+}
+
+.city-form {
+    margin-bottom: 20px;
+}
+
+.city-form input {
+    padding: 10px;
+    margin-right: 5px;
+}
+
+.city-form button {
+    padding: 10px;
+}
+
+.error {
+    color: red;
+}
+
+/* src/components/Weather.css */
+.forecast {
+    margin-top: 20px;
+}
+
+.forecast-cards {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.forecast-card {
+    background-color: #f0f0f0;
+    border-radius: 8px;
+    padding: 10px;
+    width: 100px;
+    text-align: center;
+    margin: 5px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.forecast-card p {
+    margin: 5px 0;
+}
+
+
+.weather-display {
+    padding: 20px;
+    color: #fff;
+    text-align: center;
+    transition: background 0.5s ease;
+}
+
+.clear-sky-bg {
+    background-color: #87CEEB; /* Clear sky color */
+}
+
+.cloudy-bg {
+    background-color: #B0C4DE; /* Cloudy sky color */
+}
+
+.rainy-bg {
+    background-color: #A9A9A9; /* Rainy color */
+}
+
+.thunderstorm-bg {
+    background-color: #696969; /* Thunderstorm color */
+}
+
+.snow-bg {
+    background-color: #FFFFFF; /* Snow color */
+}
+
+.foggy-bg {
+    background-color: #D3D3D3; /* Fog color */
+}
+
+.default-bg {
+    background-color: #f0f0f0; /* Default background */
+    transition: background 0.5s ease;
+}
